@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.enesa.sgobolso",
+      "sha256_cert_fingerprints": [
+        "A8:49:29:E3:99:EA:78:B4:06:EB:67:AC:3F:E4:AB:C0:10:06:A7:0B:6B:31:BC:01:3A:0F:5F:94:D9:5C:71:CA"
+      ]
+    }
+  }
+]
