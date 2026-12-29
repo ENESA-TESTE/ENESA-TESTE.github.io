@@ -3,7 +3,7 @@
 const SAUDADE = 'SAUDADE';
 class BoaNoite extends Quadro {
   monta() { this.totCon = 1; this.et = 'ini'; this.v = { x: 0, y: 0, vy: 0, ty: 0, x_: 0 }; this.letras = []; this.tem = 0; this.km = 1600; this.dist = 0; this.nuv = []; this.roupas = ['hi', 'hi']; this.digit = 0; this.tremo = 0; this.vel = 0; D.viu8 = 1; salva();
-    this.depois(1, () => this.papo([[0, 'Mais um dia. Bora mandar boa noite pra ela.']], () => { this.et = 'manda'; this.t0 = this.t; Som.toca('certo'); this.depois(1.3, () => { this.et = 'voa'; this.tV = this.t; const [x, y] = this.fone(0); this.v = { x, y, vy: 0, ty: VH * .42, x_: VW * .3 }; Som.toca('luz', 4); this.aviso(E.toque ? 'Leva a mensagem com o dedo até ela.' : 'Leva a mensagem com o mouse ou com as setas.'); }); })); }
+    this.depois(1, () => this.papo([[0, 'Mais um dia. Bora mandar boa noite pra ela.']], () => { this.et = 'manda'; this.t0 = this.t; Som.toca('certo'); const v = Som.fala('@boanoite'); this.depois(max(1.3, v + .2), () => { this.et = 'voa'; this.tV = this.t; const [x, y] = this.fone(0); this.v = { x, y, vy: 0, ty: VH * .42, x_: VW * .3 }; Som.toca('luz', 4); this.aviso(E.toque ? 'Leva a mensagem com o dedo até ela.' : 'Leva a mensagem com o mouse ou com as setas.'); }); })); }
   kmTxt() { return ['Alicia', this.km > 0 ? round(this.km).toLocaleString('pt-BR') + ' km' : 'chegou']; }
   botao() { return this.et === 'escreve' && this.digit < 7 ? 'Digitar' : null; }
   get G() { return EMPE ? VH * .8 : VH - 40; } get e() { return EMPE ? 1.9 : 1.56; } get tot() { return 7200; }
