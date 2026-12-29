@@ -38,7 +38,7 @@ class Fase {
     const y0 = o.y, era = o.chao; o.y += d; let m = null, mt = Infinity;
     for (const b of this.bl) {
       if (b.off || o.x + hw - 1.5 <= b.x || o.x - hw + 1.5 >= b.x + b.w) continue; const t = topo(b, lim(o.x, b.x, b.x + b.w));
-      if (o.vy >= 0) { const folga = (b.uma ? 4 : 7) + abs(b.dy || 0); if (y0 <= t + folga && o.y >= t && t < mt) { mt = t; m = b; } else if (era && !m && t > o.y && t < o.y + 9 && t < mt) { mt = t; m = b; } }
+      if (o.vy >= 0) { const folga = (b.uma ? era ? 10 : 4 : 7) + abs(b.dy || 0); if (y0 <= t + folga && o.y >= t && t < mt) { mt = t; m = b; } else if (era && !m && t > o.y && t < o.y + 9 && t < mt) { mt = t; m = b; } }
       else if (!b.uma && y0 - o.h >= b.b - 5 && o.y - o.h < b.b && o.y > b.b) { o.y = b.b + o.h; o.vy = 0; }
     }
     if (m) { o.y = mt; const v = o.vy; o.vy = 0; o.bl = m; if (!era) { o.chao = true; return v; } } else { o.chao = false; o.bl = null; } return 0;
@@ -72,7 +72,7 @@ class Fase {
     if (J.chao) { J.duplo = true; J.gira = 0; if (v > 130) { J.pousou = 0; J.sx = 1 + min(.13, v / 4200); J.sy = 1 - min(.12, v / 4400); this.poeira(J.x, J.y, v > 330 ? 7 : 3); Som.toca('cai', v); if (J.bl.pisou) J.bl.pisou(this, v); } else if (!era && J.bl.pisou) J.bl.pisou(this, v); }
     J.pousou += h; J.sx = chega(J.sx, 1, 13, h); J.sy = chega(J.sy, 1, 13, h); if (J.gira > 0) J.gira = max(0, J.gira - h * 2.9);
     if (J.chao && abs(J.vx) > 12) { const d0 = J.dist, ci = (abs(J.vx) > 95 ? CICLO : PASSADA) / 2; J.dist += abs(J.vx) * h; if (floor(J.dist / ci + .1) !== floor(d0 / ci + .1)) { Som.toca('passo'); if (abs(J.vx) > 100) this.poeira(J.x - J.f * 5, J.y, 1); } J.parado = 0; } else J.parado += h;
-    J.segT += h; if (J.chao && J.segT > .2 && !J.bl.mv && !J.bl.some && J.x > J.bl.x + 15 && J.x < J.bl.x + J.bl.w - 15 && !J.inv) { J.segT = 0; if (!this.en.some(e => e.perigo && abs(e.x + (e.w || 0) / 2 - J.x) < 46 + (e.w || 0) / 2)) J.seg = [J.x, J.y]; }
+    J.segT += h; if (J.chao && J.segT > .2 && !J.bl.mv && !J.bl.some && !J.bl.molha && J.x > J.bl.x + 15 && J.x < J.bl.x + J.bl.w - 15 && !J.inv) { J.segT = 0; if (!this.en.some(e => e.perigo && abs(e.x + (e.w || 0) / 2 - J.x) < 46 + (e.w || 0) / 2)) J.seg = [J.x, J.y]; }
   }
   mergulho(x, y) { Som.toca('agua'); treme(25); for (let i = 0; i < 22; i++) { const u = fixo(i + this.t) * 2 - 1; this.pt.push({ x: x + u * 14, y: y - 2, vx: u * 120, vy: -120 - 190 * (1 - abs(u)) * (.5 + .5 * fixo(i * 3)), g: 760, v: .75, t: 0, r: 1.5 + 1.6 * fixo(i * 5), cor: i % 3 ? '#e4fdff' : '#8fe0ea' }); } const q = this.quedas; this.depois(.42, () => { if (this.quedas === q && this.J.y > y + 10) this.cai(); }); }
   cai() { if (this.caindo) return; this.caindo = 1; this.quedas++; Som.toca('queda'); this.escuro = 1.5; const J = this.J; [J.x, J.y] = J.seg; J.vx = J.vy = 0; J.inv = 1; this.trava = .35; if (this.fera) { this.fera.x = J.x - 340; this.fera.foge = 0; } this.perde(2, 1); this.ferro.x = J.x - J.f * 16; this.ferro.y = J.y - 30; this.ferro.vx = this.ferro.vy = 0; this.mira(1); this.depois(.06, () => { this.caindo = 0; }); }
