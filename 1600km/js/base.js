@@ -39,7 +39,7 @@ let VW = 640, VH = 360, S = 2, EMPE = false, QUALI = 1.9e6, GER = 0, ALT = 336; 
 function mede() {
   const w = max(200, innerWidth), h = max(200, innerHeight), dpr = min(devicePixelRatio || 1, 3); EMPE = h > w * 1.05;
   if (EMPE) { VW = 400; VH = VW * h / w; } // em pé: a largura manda. deitado: a altura manda (ALT muda de fase para fase)
-  else { VH = ALT; VW = VH * w / h; if (VW < ALT * 1.55) { VW = ALT * 1.55; VH = VW * h / w; } if (VW > ALT * 2.4) { VW = ALT * 2.4; VH = VW * h / w; } }
+  else { const m = ALT * (h >= 580 ? 1.72 : 1.55); VH = ALT; VW = VH * w / h; if (VW < m) { VW = m; VH = VW * h / w; } /* tablet: tela quase quadrada mostra um pouco mais do mundo */ if (VW > ALT * 2.4) { VW = ALT * 2.4; VH = VW * h / w; } }
   let e = w * dpr / VW; const px = VW * VH * e * e; if (px > QUALI) e *= sqrt(QUALI / px); const L = round(VW * e), A = round(VH * e);
   if (tela.width !== L || tela.height !== A) { tela.width = L; tela.height = A; } if (abs(S - e) > 1e-6) { S = e; GER++; }
   document.documentElement.classList.toggle('empe', EMPE);
@@ -99,7 +99,7 @@ function solta() { for (const k in _t) _t[k] = false; T.x = T.y = 0; E.pPulo = E
 function ligaToque() {
   const pad = $('#pad'), bola = $('#pad i'); let id = null, cx = 0, cy = 0;
   const move = e => {
-    const dx = e.clientX - cx, dy = e.clientY - cy, livre = pad.classList.contains('livre'), R = 46;
+    const dx = e.clientX - cx, dy = e.clientY - cy, livre = pad.classList.contains('livre'), R = pad.R || 46;
     if (livre) { const d = hypot(dx, dy), k = d < 9 ? 0 : min(1, d / R); T.x = d ? dx / d * k : 0; T.y = d ? dy / d * k : 0; }
     else { T.x = abs(dx) < 7 ? 0 : sign(dx); T.y = 0; }
     const d = max(1, hypot(dx, dy) / R); bola.style.transform = `translate(${dx / d}px,${livre ? dy / d : 0}px)`;
@@ -107,7 +107,7 @@ function ligaToque() {
   };
   pad.addEventListener('pointerdown', e => {
     if (id !== null) return; e.preventDefault(); id = e.pointerId; try { pad.setPointerCapture(id); } catch (x) { }
-    const r = $('#roda').getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+    const r = $('#roda').getBoundingClientRect(); pad.R = max(46, r.width * .32); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
     if (hypot(e.clientX - cx, e.clientY - cy) > r.width * .75) { cx = lim(e.clientX, r.width / 2, innerWidth); cy = e.clientY; const p = pad.getBoundingClientRect(); $('#roda').style.left = cx - p.left - r.width / 2 + 'px'; $('#roda').style.top = cy - p.top - r.height / 2 + 'px'; $('#roda').style.bottom = 'auto'; }
     move(e);
   });

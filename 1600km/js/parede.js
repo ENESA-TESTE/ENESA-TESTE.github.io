@@ -29,7 +29,7 @@ class Parede extends Quadro {
     this.depois(.8, () => this.papo([[0, 'O terreno é esse. Vem ver.'], [1, 'Edsinho, aqui só tem mato.'], [0, 'Por enquanto.']], () => this.proxima())); }
   kmTxt() { return this.et === 'ini' ? ['Um lote', 'Só mato'] : this.et === 'fim' ? ['A casa', 'De pé'] : [`Peça ${this.n + 1} de 7`, this.et === 'move' ? this.medida() : 'No lugar']; }
   medida() { const d = round(abs(this.dx || 0)); return d <= 3 ? 'No prumo' : d > 99 ? 'Leva até lá' : d + ' cm'; }
-  get xm() { return VW / 2 - 6; } get yt() { return -330; } get G() { return VH - (EMPE ? 210 : 46); }
+  get xm() { return VW / 2 - 6; } get yt() { return -330; } get G() { return EMPE ? VH - 210 : VW / VH < 1.7 ? (VH > 427 ? VH - 90 : min(298, VH - 60)) : VH - 46; }
   proxima() { this.n++; if (this.n > 6) return this.acaba(); const o = OBRA17[this.n]; this.et = 'entra'; this.xt = this.xm + 90; this.vt = 0; this.th = .1; this.om = 0; this.L = 74; this.toque = null; this.tP = this.t; Som.toca('metal'); this.L = this.Lv; this.lam = Array.from({ length: 5 }, (_, i) => ({ x: mix(this.xm - 130, o.a[0] - (this.n < 5 ? 72 : 20), i / 4), y: o.a[1] - OV17[this.n] + 40 + 15 * sin(i * 2.1 + this.n) })); if (this.n === 0) this.depois(1.1, () => this.aviso(E.toque ? 'Leva a parede até o contorno. Segura Descer pra baixar.' : 'Setas levam a parede. Segura espaço pra baixar.')); if (this.n === 3) this.depois(1.2, () => this.aviso('Hoje tem vento. Espera balançar menos.')); }
   /* altura de viagem: passa por cima do que já está pronto */
   get Lv() { const o = OBRA17[this.n]; return -this.yt - 30 + o.a[1] - OV17[this.n]; }

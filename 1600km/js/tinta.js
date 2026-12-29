@@ -5,7 +5,7 @@ class Tinta extends Quadro {
     this.depois(.7, () => this.papo([[1, 'Agora falta a cor.'], [0, 'Escolhe você.'], [1, 'Escolhe nós dois.']], () => { this.et = 'cor'; this.tE = this.t; this.aviso('Toca nas latas pra ver a cor na casa.'); })); }
   kmTxt() { return [this.cor === null ? 'Que cor?' : CasaP.NOMES[this.cor], this.et === 'pinta' || this.cob ? round(lim(this.cob / .94) * 100) + '%' : this.et === 'cor' ? 'Escolhe' : 'Só tijolo']; }
   botao() { return this.et === 'cor' && this.cor !== null ? 'É essa' : null; }
-  get L() { return EMPE ? { e: 1.44, G: VH - 236, x: VW / 2, lata: i => [VW / 2 + (i % 3 - 1) * 104, VH - 150 + floor(i / 3) * 74, 1.5], bal: s => [s * 158, 34] } : { e: 1.1, G: VH - 34, x: VW / 2, lata: i => [VW / 2 + (i < 3 ? -1 : 1) * (176 + (i % 3) * 52), VH - 24, 1.24], bal: s => [s * 168, 6] }; }
+  get L() { return EMPE ? { e: 1.44, G: VH - 236, x: VW / 2, lata: i => [VW / 2 + (i % 3 - 1) * 104, VH - 150 + floor(i / 3) * 74, 1.5], bal: s => [s * 158, 34] } : { e: 1.1, G: VH - 34, x: VW / 2, lata: i => [VW / 2 + (i < 3 ? -1 : 1) * (176 + (i % 3) * min(52, (VW / 2 - 200) / 2)), VH - 24, 1.24], bal: s => [s * 168, 6] }; }
   casa(x, y) { const L = this.L; return [(x - L.x) / L.e, (y - L.G) / L.e]; }
   tela_(x, y) { const L = this.L; return [L.x + x * L.e, L.G + y * L.e]; }
   /* ---------- toque ---------- */
@@ -53,7 +53,7 @@ class Tinta extends Quadro {
     /* latas para escolher */
     if (this.et === 'cor' || this.et === 'ini') { const k0 = this.et === 'cor' ? (t - this.tE) / .5 : 0; for (let i = 0; i < 6; i++) { const [x, y, le] = L.lata(i), u = mola(lim(k0 * 1.8 - i * .14)), s = this.cor === i; if (u < .03) continue; if (s) { c.globalCompositeOperation = 'lighter'; brilho(c, x, y - 18 * le, 52 * le, '#ffe9a0', .9); c.globalCompositeOperation = 'source-over'; } sombra(c, x, y, 46 * le, .4); fig(c, 'ti_lata_' + i, 0, x, y - (s ? 8 + 2 * sin(t * 5) : 0), le * u * (s ? 1.1 : 1)); } if (this.cor === null && !semMov() && k0 > 3) { const i = floor(resto(t * .5, 1) * 6), [x, y, le] = L.lata(i); gesto(c, x + 6, y - 12 * le, 1, 0); } }
     if (this.et === 'pinta' && !Dedo.on && !semMov() && t - this.tE > 1 && this.cob < .06) { const u = resto(t * .4, 1), [x, y] = this.tela_(-60 + 70 * sin(u * TAU), -120 + 60 * u); gesto(c, x, y, sin(u * PI) * 1.2); }
-    if (this.et === 'pinta') { const X = VW / 2 - 62, Y = EMPE ? VH - 40 : 62; ret(c, X - 3, Y - 3, 130, 17, 8.5, 'rgba(29,20,16,.72)'); ret(c, X, Y, max(6, 124 * this.carga), 11, 5.5, CasaP.CORES[this.cor]); ret(c, X + 2, Y + 1.6, max(3, 124 * this.carga - 6), 3, 1.5, 'rgba(255,255,255,.4)'); }
+    if (this.et === 'pinta') { const X = VW / 2 - 62, Y = EMPE ? VH - 40 : VW / VH < 1.7 ? 160 * VW / innerWidth : 62; ret(c, X - 3, Y - 3, 130, 17, 8.5, 'rgba(29,20,16,.72)'); ret(c, X, Y, max(6, 124 * this.carga), 11, 5.5, CasaP.CORES[this.cor]); ret(c, X + 2, Y + 1.6, max(3, 124 * this.carga - 6), 3, 1.5, 'rgba(255,255,255,.4)'); }
     this.desenhaJunto(c);
   }
   marca(c, i, k) { const u = mola(lim(k)); if (u < .03) return; const [cor, x, y] = [['#3a6ea8', -11, -33], ['#c8406a', 1, -31], ['#5a3a28', -5, -16]][i]; c.save(); c.translate(x, y); c.scale(u * (i === 1 ? -1 : 1), u); if (i < 2) { c.rotate(-.1); mao(c, cor); } else { c.fillStyle = cor; c.beginPath(); ICONES.pata(c); } c.restore(); }

@@ -82,7 +82,7 @@ Niveis[3] = F => {
 
 class Voo extends Fase {
   constructor() { super(3); this.batidas = 0; Object.assign(this.J, { chao: false, vb: EMPE ? 128 : 154, inc: .1 }); this.falta = 2.2; this.mira(1); }
-  get anc() { return EMPE ? .7 : .905; }
+  get anc() { return EMPE ? .7 : max(.76, min(.905, 304 / VH)); }
   placar() { Telas.conta(this.mao, '#nmao'); Telas.conta(this.guardou, '#ncofre'); Telas.km('Fotos', `${this.fotos.length} de ${VOO.alvo}`, 'azul'); Telas.botao(null); const b = $('#cbat'), n = ceil(this.bat * 100) + '%'; if ($('#nbat').textContent !== n) { $('#nbat').textContent = n; b.style.setProperty('--b', this.bat); b.classList.toggle('fraca', this.bat < .25); } }
   jogador(h) {
     const J = this.J; J.inv = max(0, J.inv - h); J.sopra = max(0, (J.sopra || 0) - h); J.chao = false; let cy = J.y - 24; const sobe = E.pulo || E.y < -.4;
