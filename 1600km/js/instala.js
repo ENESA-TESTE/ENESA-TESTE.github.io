@@ -1,0 +1,25 @@
+'use strict';
+/* Só na versão com endereço próprio: ícone na tela de início e jogo guardado no aparelho */
+const Instala = {
+  app: ['standalone', 'fullscreen'].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true,
+  ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android: /Android/.test(navigator.userAgent), dentro: /Instagram|FBAN|FBAV|Messenger|TikTok|musical_ly/i.test(navigator.userAgent), pede: null, novo: null, t0: Date.now(),
+  ic: {
+    comp: '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M8 10H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-3M12 17V2M7.4 6.4 12 2l4.6 4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    mais: '<svg viewBox="0 0 24 28" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9.4v9.2M7.4 14h9.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    pontos: '<svg viewBox="0 0 24 28" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="6" r="2.4"/><circle cx="12" cy="14" r="2.4"/><circle cx="12" cy="22" r="2.4"/></g></svg>', app: '<img src="icone/icone-180.png" alt="">',
+  },
+  liga() {
+    const b = document.createElement('button'); b.id = 'binst'; b.className = 'pl papel'; b.hidden = true; $('#botoes').after(b); b.addEventListener('click', () => { Som.liga(); Som.toca('botao'); if (Instala.novo) Instala.troca(); else if (Instala.pede) { const p = Instala.pede; Instala.pede = null; p.prompt(); p.userChoice.then(r => { if (r.outcome === 'accepted') { b.hidden = true; } else Instala.mostra(); }, () => { }); } else Instala.passos(); }); Instala.b = b;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); Instala.pede = e; Instala.mostra(); }); addEventListener('appinstalled', () => { Instala.app = true; Instala.mostra(); }); Instala.mostra();
+    if ('serviceWorker' in navigator) { let foi = 0; navigator.serviceWorker.addEventListener('controllerchange', () => { if (Instala.trocando && !foi) { foi = 1; location.reload(); } }); const vai = () => setTimeout(() => navigator.serviceWorker.register('sw.js').then(r => { if (!r) return; const ve = () => { if (r.waiting && navigator.serviceWorker.controller) { Instala.novo = r.waiting; if (Jogo.cena === Titulo && Date.now() - Instala.t0 < 9000 && $('#painel').hidden) Instala.troca(); else Instala.mostra(); } }; ve(); r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', ve); }); if (Instala.app) navigator.serviceWorker.ready.then(k => setTimeout(() => k.active && k.active.postMessage('tudo'), 5000)); }, () => { }), 1200); document.readyState === 'complete' ? vai() : addEventListener('load', vai); }
+  },
+  /* endereço novo começa sem o progresso do antigo: quem já jogou abre tudo de uma vez */
+  todas() { const f0 = Telas.fases; Telas.fases = function (...a) { const v = f0.apply(this, a), t = $('#folha .topo'), dois = !!$('#folha .abas [data-p="2"].on'), falta = dois ? Parte2.lista().some(c => !Parte2.pode(c)) : D.pode < 6; if (t && falta) { const b = document.createElement('button'); b.className = 'pl azul bt'; b.textContent = 'Já joguei: abrir todas'; b.dataset.todas = 1; t.insertBefore(b, t.lastElementChild); b.addEventListener('click', e => { e.stopPropagation(); Som.toca('botao'); if (dois) Parte2.d().pode = Parte2.lista(); else D.pode = 6; salva(); Telas.fases(dois ? 2 : 1); }); } return v; }; const b = $('#bfases').cloneNode(true); $('#bfases').replaceWith(b); b.addEventListener('click', () => { Som.liga(); Som.toca('botao'); Telas.fases(); }); },
+  troca() { Instala.trocando = 1; Instala.novo.postMessage('troca'); },
+  mostra() { const b = Instala.b, on = Instala.novo ? 1 : !Instala.app && (Instala.ios || Instala.android || Instala.pede); b.hidden = !on; b.innerHTML = Instala.novo ? 'Tem versão nova. Toque para abrir' : (Instala.ios ? Instala.ic.comp : Instala.ic.mais) + '<span>Pôr na tela de início</span>'; },
+  passos() {
+    const I = Instala.ic, L = Instala.dentro ? [[I.pontos, 'Abra este link no Safari', 'Este navegador não deixa pôr o ícone.']] : Instala.ios ? [[I.comp, 'Toque em Compartilhar', 'Se não achar, toque antes em •••'], [I.mais, 'Adicionar à Tela de Início', 'Role a lista. Se não aparecer, toque em Ver mais.'], [I.app, 'Toque em Adicionar', 'O jogo abre em tela cheia, sem a barra do Safari.']] : [[I.pontos, 'Abra o menu do navegador', 'Os três pontinhos, em cima.'], [I.mais, 'Adicionar à tela inicial', 'Ou Instalar app.'], [I.app, 'Toque em Adicionar', 'O jogo abre em tela cheia.']];
+    const f = Telas.mostra(`<h2>Pôr na tela de início</h2><ol class="passos pl papel">${L.map(([i, a, b]) => `<li>${i}<span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ol><button class="pl amarela bt" data-a="ok">Entendi</button>`, 'instala'); f.onclick = e => { if (e.target.closest('[data-a=ok]')) { Som.toca('botao'); Telas.fecha(); } };
+  },
+};
+Instala.liga(); Instala.todas();

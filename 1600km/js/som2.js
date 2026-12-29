@@ -1,0 +1,24 @@
+'use strict';
+/* Efeitos sonoros da parte 2 */
+const EFEITOS = {
+  luz(a, T, C) { const s = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][min(9, a - 1)] || 0, f = 698 * 2 ** (s / 12); T(f, .24, { vol: .08, eco: 1 }); T(f * 1.5, .16, { vol: .035, q: .03, eco: 1 }); C(.02, { f: 5200, vol: .04 }); },
+  troca(a, T, C) { const f = a ? 587 : 440; T(f, .12, { ate: f * 1.5, vol: .12, tipo: 'triangle' }); T(f * 1.5, .2, { vol: .08, q: .08, eco: 1, tipo: 'triangle' }); C(.09, { f: 1200, ate: 3000, vol: .07 }); },
+  junto(a, T) { [0, 7].forEach((s, i) => T(784 * 2 ** (s / 12), .16, { vol: .08, q: i * .07, eco: 1 })); },
+  perdeu(a, T) { T(392, .22, { ate: 294, vol: .07, tipo: 'triangle' }); },
+  conect(a, T, C) { [0, 4, 7, 11, 14, 19].forEach((s, i) => T(523 * 2 ** (s / 12), 1.1, { vol: .085, q: i * .045, eco: 1, tipo: i % 2 ? 'triangle' : 'sine' })); C(.7, { f: 1800, ate: 7200, vol: .1, at: .02 }); T(98, .5, { ate: 60, vol: .3 }); T(1568, .5, { vol: .05, q: .26, eco: 1 }); },
+  late(a, T, C) { const p = 1 + .12 * Math.random(); for (const q of a > 1 ? [0, .2] : [0, .19]) { T(560 * p, .1, { ate: 270 * p, vol: .16, tipo: 'sawtooth', lp: 1700, q }); T(300 * p, .12, { ate: 170 * p, vol: .14, tipo: 'square', lp: 900, q }); C(.08, { f: 1300, ate: 600, vol: .16, q }); } },
+  chora(a, T) { T(880, .34, { ate: 620, vol: .06, tipo: 'triangle', at: .05 }); T(760, .3, { ate: 520, vol: .05, tipo: 'triangle', q: .36, at: .04 }); },
+  cava(a, T, C) { C(.09, { f: 620 + 300 * Math.random(), ate: 300, vol: .16 }); },
+  arrasta(a, T, C) { C(.28, { f: 240, tipo: 'lowpass', vol: .24, at: .05 }); T(70, .2, { ate: 60, vol: .08 }); },
+  trava(a, T, C) { T(180, .1, { ate: 120, vol: .2, tipo: 'square', lp: 900 }); C(.05, { f: 1500, vol: .16 }); T(523, .16, { vol: .07, q: .08, tipo: 'triangle' }); }, destrava(a, T, C) { T(150, .1, { ate: 210, vol: .13, tipo: 'square', lp: 800 }); C(.04, { f: 1100, vol: .1 }); },
+  mar(a, T, C) { C(1.8, { f: 420, ate: 1500, vol: .12, at: .8, Q: .6 }); C(1.5, { f: 2200, ate: 600, vol: .05, q: .9, at: .4 }); },
+  gaivota(a, T) { for (const q of [0, .22, .44]) T(1500, .16, { ate: 1080, vol: .04, q, tipo: 'sawtooth', lp: 2600, at: .03 }); },
+  siri(a, T, C) { for (const q of [0, .07, .14]) C(.02, { f: 3000, vol: .12, q }); },
+  click(a, T, C) { C(.02, { f: 2600, vol: .16 }); T(620 + a * 40, .06, { vol: .07, tipo: 'triangle' }); }, gira(a, T, C) { T(300 + 40 * (a % 5), .07, { ate: 420, vol: .09, tipo: 'triangle' }); C(.05, { f: 1500, vol: .08 }); },
+  certo(a, T) { [0, 4, 7, 12].forEach((s, i) => T(587 * 2 ** (s / 12), .4, { vol: .09, q: i * .06, eco: 1, tipo: 'triangle' })); }, errado(a, T) { T(220, .22, { ate: 160, vol: .14, tipo: 'square', lp: 900 }); T(208, .24, { ate: 150, vol: .1, tipo: 'square', lp: 900, q: .05 }); },
+  forno(a, T, C) { C(.5, { f: 300, ate: 900, vol: .22, at: .1, tipo: 'lowpass' }); T(90, .4, { ate: 130, vol: .1 }); }, chia(a, T, C) { C(.5, { f: 5200, vol: .05, at: .1 }); }, corta(a, T, C) { C(.12, { f: 2600, ate: 5200, vol: .14 }); T(880, .08, { vol: .05 }); }, bolha(a, T) { T(300 + 90 * (a % 4), .08, { ate: 620 + 90 * (a % 4), vol: .08 }); },
+  sino(a, T) { T(1318, .9, { vol: .08, eco: 1 }); T(1976, .6, { vol: .035, eco: 1 }); }, apito(a, T, C) { for (const f of [622, 740, 932]) T(f, .8, { vol: .05, tipo: 'square', lp: 2200, at: .06 }); C(.8, { f: 1800, vol: .05, at: .05 }); }, pisada(a, T, C) { T(58, .5, { ate: 32, vol: lim(a, .1, .6) }); C(.3, { f: 200, ate: 80, tipo: 'lowpass', vol: lim(a, .1, .6) }); },
+  jato(a, T, C) { C(.16, { f: 900, ate: 1800, vol: .07, at: .02 }); }, metal(a, T) { T(1240, .3, { vol: .06, tipo: 'square', lp: 3200 }); T(1870, .24, { vol: .04 }); }, tinta(a, T, C) { C(.12, { f: 700 + 300 * Math.random(), ate: 1700, vol: .06, at: .03 }); }, splash(a, T, C) { C(.4, { f: 600, ate: 2200, vol: .3, at: .01 }); T(160, .24, { ate: 70, vol: .22 }); for (let i = 0; i < 4; i++) T(500 + 200 * i, .06, { ate: 900 + 200 * i, vol: .05, q: .08 + i * .05 }); },
+  trovao(a, T, C) { C(2.2, { f: 160, ate: 60, tipo: 'lowpass', vol: .55, at: .02 }); C(.3, { f: 900, ate: 200, vol: .3 }); T(46, 1.4, { ate: 30, vol: .4 }); }, gota(a, T) { T(900 + 300 * Math.random(), .05, { ate: 1500, vol: .05 }); }, estica(a, T) { T(110, .3, { ate: 150, vol: .1, tipo: 'sawtooth', lp: 600, at: .05 }); }, prego(a, T, C) { T(1500, .05, { vol: .06, tipo: 'square', lp: 3600 }); C(.04, { f: 2400, vol: .2 }); T(170, .07, { ate: 90, vol: .2 }); }, campainha(a, T) { T(784, .5, { vol: .1, eco: 1 }); T(622, .8, { vol: .1, q: .34, eco: 1 }); }, aplauso(a, T, C) { for (let i = 0; i < 26; i++) C(.03, { f: 1200 + 1400 * Math.random(), vol: .1, q: i * .05 + .04 * Math.random() }); },
+};
+{ const antes = Som.toca; Som.toca = function (n, a = 0) { const f = EFEITOS[n]; if (!f) return antes.call(Som, n, a); if (Som.ac && D.som) f(a, Som.tom, Som.chiado); }; }
